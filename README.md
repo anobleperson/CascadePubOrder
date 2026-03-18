@@ -4,7 +4,7 @@ A mobile-first static website for collecting meal orders from friends for a pub 
 
 ## Features
 
-- View available meals with descriptions and prices
+- View available meals with descriptions
 - Select single or customizable meals
 - Customize multi-variation meals (e.g., Snitzel with type, size, sides, and sauce options)
 - Adjust order quantities

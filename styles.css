@@ -52,7 +52,7 @@ h1 {
     margin-bottom: 1rem;
 }
 
-.meals {
+.meals-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 1.5rem;
@@ -184,6 +184,92 @@ h1 {
     border-color: #4CAF50;
     outline: none;
     box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+}
+
+/* Step-by-step customization styles */
+.meal-modal {
+    text-align: center;
+}
+
+.progress {
+    color: #7f8c8d;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin: 1.5rem 0 2.5rem;
+}
+
+.option-button {
+    background: #f8f9fa;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 12px 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #333;
+    font-weight: 500;
+    outline: none;
+}
+
+.option-button:hover {
+    background: #e9ecef;
+    border-color: #adb5bd;
+    transform: translateY(-1px);
+}
+
+.option-button:focus {
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+}
+
+.option-button.selected {
+    background: #4CAF50;
+    border-color: #45a049;
+    color: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.option-button.selected:focus {
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.4);
+}
+
+.option-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.summary {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin: 1.5rem 0;
+    text-align: left;
+    border: 1px solid #e9ecef;
+}
+
+.summary h4 {
+    margin: 0 0 0.8rem 0;
+    color: #2c3e50;
+    font-size: 1rem;
+}
+
+.summary div {
+    margin: 0.5rem 0;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.summary div:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
 }
 
 /* Style for textarea in custom orders */

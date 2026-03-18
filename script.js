@@ -134,7 +134,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderMeals() {
-        const mealsContainer = document.querySelector('.meals');
+        const mealsContainer = document.querySelector('.meals-grid');
+        if (!mealsContainer) {
+            console.error('Meals container not found');
+            return;
+        }
         mealsContainer.innerHTML = '';
 
         Object.entries(meals).forEach(([mealName, meal]) => {
@@ -195,94 +199,173 @@ document.addEventListener('DOMContentLoaded', () => {
         modal.className = 'modal';
         modal.style.display = 'flex';
         
-        let modalContent = '';
+        // Store the current step and selected options
+        let currentStep = 0;
+        const selectedOptions = {};
+        let isAutoAdvancing = false;
         
-        if (meal.type === 'custom') {
-            // Custom order modal
-            modalContent = `
-                <div class="custom-order-modal">
-                    <h3>${mealName}</h3>
-                    <p>${meal.description}</p>
-                    <textarea id="custom-order-text" placeholder="${meal.placeholder || 'Enter your custom order details...'}" rows="4"></textarea>
-                    <div class="modal-buttons">
-                        <button id="cancel-customization">Cancel</button>
-                        <button id="add-to-order" class="primary">Add Custom Order</button>
-                    </div>
-                </div>
-            `;
-        } else {
-            // Standard meal with variations
-            let variationsHtml = '';
-            if (meal.variations && meal.variations.length > 0) {
-                meal.variations.forEach((variation, index) => {
-                    variationsHtml += `
-                        <div class="variation">
-                            <label>${variation.name}:</label>
-                            <select id="variation-${index}">
-                                ${variation.options.map(option => 
-                                    `<option value="${option}">${option}</option>`
-                                ).join('')}
-                            </select>
-                        </div>`;
-                });
+        function renderStep(step) {
+            if (meal.type === 'custom' || !meal.variations || meal.variations.length === 0) {
+                // For custom orders or meals without variations, show the simple form
+                return `
+                    <div class="custom-order-modal">
+                        <h3>${mealName}</h3>
+                        <p>${meal.description}</p>
+                        <textarea id="custom-order-text" 
+                            placeholder="${meal.placeholder || 'Enter your custom order details...'}" 
+                            rows="4"
+                            autofocus></textarea>
+                        <div class="modal-buttons">
+                            <button id="cancel-customization">Cancel</button>
+                            <button id="add-to-order" class="primary">Add Custom Order</button>
+                        </div>
+                    </div>`;
             }
             
-            modalContent = `
-                <div class="meal-modal">
-                    <h3>${mealName}</h3>
-                    <p>${meal.description}</p>
-                    ${variationsHtml}
+            if (step >= meal.variations.length) {
+                // All steps completed, show summary
+                const summary = Object.entries(selectedOptions)
+                    .map(([key, value]) => `<div><strong>${key}:</strong> ${value}</div>`)
+                    .join('');
+                    
+                return `
+                    <div class="meal-modal">
+                        <h3>${mealName}</h3>
+                        <p>${meal.description}</p>
+                        <div class="summary">
+                            <h4>Your Selections:</h4>
+                            ${summary}
+                        </div>
+                        <div class="modal-buttons">
+                            <button id="back-button">Back</button>
+                            <button id="add-to-order" class="primary">Add to Order</button>
+                        </div>
+                    </div>`;
+            }
+            
+            // Show current step's options
+            const variation = meal.variations[step];
+            const optionsHtml = variation.options.map(option => {
+                const isSelected = selectedOptions[variation.name] === option ? 'selected' : '';
+                return `
+                    <button class="option-button ${isSelected}" 
+                            data-value="${option}"
+                            data-variation="${variation.name}"
+                            onclick="this.focus()">
+                        ${option}
+                    </button>`;
+            }).join('');
+            
+            // Show action buttons only on the last step after selection
+            const isLastStep = step === meal.variations.length - 1;
+            const currentVariation = meal.variations[step];
+            const isSelected = !!selectedOptions[currentVariation.name];
+            
+            const actionButtons = isLastStep && isSelected
+                ? `
                     <div class="modal-buttons">
                         <button id="cancel-customization">Cancel</button>
                         <button id="add-to-order" class="primary">Add to Order</button>
+                    </div>`
+                : '';
+            
+            return `
+                <div class="meal-modal">
+                    <div class="progress">Step ${step + 1} of ${meal.variations.length}</div>
+                    <h3>Choose ${variation.name}</h3>
+                    <div class="options-grid">
+                        ${optionsHtml}
                     </div>
-                </div>
-            `;
+                    ${actionButtons}
+                </div>`;
         }
         
+        function updateModal() {
+            const modalContent = modal.querySelector('.modal-content');
+            if (modalContent) {
+                // Store the current scroll position
+                const scrollTop = modalContent.scrollTop;
+                // Update the content
+                modalContent.innerHTML = renderStep(currentStep);
+                // Reattach event listeners
+                attachEventListeners();
+                // Restore scroll position
+                modalContent.scrollTop = scrollTop;
+            }
+        }
+        
+        function attachEventListeners() {
+            // Option selection
+            document.querySelectorAll('.option-button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const variationName = e.currentTarget.getAttribute('data-variation');
+                    const value = e.currentTarget.getAttribute('data-value');
+                    selectedOptions[variationName] = value;
+                    
+                    // Update UI
+                    document.querySelectorAll('.option-button').forEach(btn => 
+                        btn.classList.remove('selected')
+                    );
+                    e.currentTarget.classList.add('selected');
+                    
+                    // Auto-advance to next step or show final action
+                    if (!isAutoAdvancing) {
+                        isAutoAdvancing = true;
+                        // Use requestAnimationFrame for smoother transitions
+                        requestAnimationFrame(() => {
+                            if (currentStep < meal.variations.length - 1) {
+                                currentStep++;
+                                updateModal();
+                            } else if (currentStep === meal.variations.length - 1) {
+                                // If we're on the last step, just update the modal to show the action buttons
+                                updateModal();
+                            }
+                            isAutoAdvancing = false;
+                        });
+                    }
+                });
+            });
+            
+            // Add to order
+            const addToOrder = document.getElementById('add-to-order');
+            if (addToOrder) {
+                addToOrder.addEventListener('click', () => {
+                    if (meal.type === 'custom') {
+                        const customText = document.getElementById('custom-order-text')?.value.trim();
+                        if (customText) {
+                            addOrder(`Custom Order: ${customText}`, { 
+                                type: 'custom',
+                                description: customText
+                            });
+                            modal.remove();
+                        } else {
+                            alert('Please enter your custom order details');
+                        }
+                    } else {
+                        addOrder(mealName, meal, {...selectedOptions});
+                        modal.remove();
+                    }
+                });
+            }
+            
+            // Cancel button
+            const cancelButton = document.getElementById('cancel-customization');
+            if (cancelButton) {
+                cancelButton.addEventListener('click', () => {
+                    modal.remove();
+                });
+            }
+        }
+        
+        // Initial render
         modal.innerHTML = `
             <div class="modal-content">
-                ${modalContent}
+                ${renderStep(currentStep)}
             </div>
         `;
         
         document.body.appendChild(modal);
-        
-        // Focus the first input field
-        const firstInput = modal.querySelector('textarea, select, input');
-        if (firstInput) firstInput.focus();
-        
-        // Add event listeners
-        modal.querySelector('#add-to-order').addEventListener('click', () => {
-            if (meal.type === 'custom') {
-                const customText = modal.querySelector('#custom-order-text').value.trim();
-                if (customText) {
-                    addOrder(`Custom Order: ${customText}`, { 
-                        type: 'custom',
-                        description: customText
-                    });
-                    modal.remove();
-                } else {
-                    alert('Please enter your custom order details');
-                }
-            } else {
-                const variations = {};
-                if (meal.variations) {
-                    meal.variations.forEach((variation, index) => {
-                        const element = modal.querySelector(`#variation-${index}`);
-                        if (element) {
-                            variations[variation.name] = element.value;
-                        }
-                    });
-                }
-                addOrder(mealName, meal, variations);
-                modal.remove();
-            }
-        });
-        
-        modal.querySelector('#cancel-customization').addEventListener('click', () => {
-            modal.remove();
-        });
+        attachEventListeners();
         
         // Close modal when clicking outside
         modal.addEventListener('click', (e) => {

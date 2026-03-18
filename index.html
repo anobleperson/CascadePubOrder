@@ -2,54 +2,62 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cascades Pub Meal Order Collection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cascades Pub Meal Orders</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
-        .container {
+        .app-container {
             background-color: rgba(255, 255, 255, 0.95);
             border-radius: 10px;
             padding: 20px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
     </style>
-    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Cascades Pub Meal Orders</h1>
-        
-        <div class="meal-selector">
-            <div class="meal-list">
+    <div class="app-container">
+        <header>
+            <h1>Cascades Pub Meal Orders</h1>
+            <div class="controls">
+                <button id="copy-orders" class="control-btn">Copy Orders</button>
+                <button id="clear-orders" class="control-btn">Clear All</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section class="meal-selector">
                 <h2>Select a Meal</h2>
-                <div class="meals">
+                <div class="meals-grid">
                     <!-- Meals will be dynamically added here -->
                 </div>
-            </div>
-        </div>
+            </section>
+
+            <section class="order-list">
+                <h2>Current Orders</h2>
+                <div id="orders-container" class="orders-grid">
+                    <!-- Orders will be displayed here -->
+                </div>
+            </section>
+        </main>
 
         <!-- Customization Modal -->
         <div id="customization-modal" class="modal">
             <div class="modal-content">
-                <h2 id="modal-title">Customize Your Order</h2>
-                <div id="customization-options"></div>
-                <div class="modal-buttons">
-                    <button id="cancel-customization">Cancel</button>
-                    <button id="confirm-customization">Add to Order</button>
+                <div class="modal-header">
+                    <h2 id="modal-title">Customize Your Order</h2>
+                    <button id="close-modal" class="close-btn">&times;</button>
+                </div>
+                <div id="customization-options" class="modal-body"></div>
+                <div class="modal-footer">
+                    <button id="cancel-customization" class="modal-btn">Cancel</button>
+                    <button id="confirm-customization" class="modal-btn primary-btn">Add to Order</button>
                 </div>
             </div>
         </div>
 
-        <div class="order-list">
-            <h2>Current Orders</h2>
-            <div id="orders-container">
-                <!-- Orders will be displayed here -->
-            </div>
-        </div>
-
-        <div class="controls">
-            <button id="copy-orders">Copy Orders</button>
-            <button id="clear-orders">Clear All Orders</button>
-        </div>
+        <!-- Toast Messages -->
+        <div id="toast-container" class="toast-container"></div>
     </div>
 
     <script src="script.js"></script>
